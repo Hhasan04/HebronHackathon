@@ -1,0 +1,524 @@
+{
+  "info": {
+    "name": "فلسطين ترانسبورت — Palestine Transport MVP",
+    "_postman_id": "palestine-transport-mvp-2024",
+    "description": "Complete API collection for the Palestine Transport & Booking Management System.\n\n**Setup:**\n1. Start the app: `mvn spring-boot:run`\n2. Run the Login request first — the collection auto-saves the token\n3. All subsequent requests use `{{token}}` automatically\n\n**Default Accounts:**\n- admin / admin123\n- driver1 / driver123\n- passenger1 / pass123",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",  "value": "http://localhost:8080" },
+    { "key": "token",    "value": "" },
+    { "key": "lang",     "value": "ar" }
+  ],
+  "item": [
+
+    {
+      "name": "🔧 Config",
+      "item": [
+        {
+          "name": "GET /api/config — Palestinian Theme",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/config", "host": ["{{baseUrl}}"], "path": ["api","config"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "POST /api/auth/register — Register Passenger",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"test1234\",\n  \"fullName\": \"مستخدم تجريبي\",\n  \"email\": \"testuser@example.ps\",\n  \"phone\": \"+970-59-777-8888\",\n  \"role\": \"ROLE_PASSENGER\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] }
+          }
+        },
+        {
+          "name": "POST /api/auth/login — Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "  console.log('Token saved:', json.data.token.substring(0,30) + '...');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          }
+        },
+        {
+          "name": "POST /api/auth/login — Driver",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"driver1\",\n  \"password\": \"driver123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          }
+        },
+        {
+          "name": "POST /api/auth/login — Passenger",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"passenger1\",\n  \"password\": \"pass123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          }
+        },
+        {
+          "name": "GET /api/auth/me — Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api","auth","me"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "🏢 Centers",
+      "item": [
+        {
+          "name": "GET /api/centers — All Centers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/centers", "host": ["{{baseUrl}}"], "path": ["api","centers"] }
+          }
+        },
+        {
+          "name": "GET /api/centers/1 — Center by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/centers/1", "host": ["{{baseUrl}}"], "path": ["api","centers","1"] }
+          }
+        },
+        {
+          "name": "POST /api/centers — Create Center (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameAr\": \"مركز نقل غزة\",\n  \"nameEn\": \"Gaza Transport Center\",\n  \"city\": \"غزة\",\n  \"address\": \"شارع الوحدة، غزة\",\n  \"phone\": \"+970-8-282-0000\",\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/centers", "host": ["{{baseUrl}}"], "path": ["api","centers"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "🚗 Drivers",
+      "item": [
+        {
+          "name": "GET /api/drivers — All Drivers (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/drivers", "host": ["{{baseUrl}}"], "path": ["api","drivers"] }
+          }
+        },
+        {
+          "name": "GET /api/drivers/verified — Verified Drivers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/drivers/verified", "host": ["{{baseUrl}}"], "path": ["api","drivers","verified"] }
+          }
+        },
+        {
+          "name": "GET /api/drivers/me — My Driver Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/drivers/me", "host": ["{{baseUrl}}"], "path": ["api","drivers","me"] }
+          }
+        },
+        {
+          "name": "GET /api/drivers/1 — Driver by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/drivers/1", "host": ["{{baseUrl}}"], "path": ["api","drivers","1"] }
+          }
+        },
+        {
+          "name": "POST /api/drivers/register — Register Driver Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"centerId\": 1,\n  \"licenseNumber\": \"PS-2023-99999\",\n  \"licenseExpiry\": \"2027-06-30\",\n  \"plateNumber\": \"12-345-67\",\n  \"make\": \"Hyundai\",\n  \"model\": \"Elantra\",\n  \"year\": 2022,\n  \"capacity\": 4,\n  \"color\": \"أسود\",\n  \"carType\": \"SEDAN\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/drivers/register", "host": ["{{baseUrl}}"], "path": ["api","drivers","register"] }
+          }
+        },
+        {
+          "name": "POST /api/drivers/license/upload — Upload License File",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "License file (JPEG, PNG, or PDF — max 5MB)"
+                }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/drivers/license/upload", "host": ["{{baseUrl}}"], "path": ["api","drivers","license","upload"] }
+          }
+        },
+        {
+          "name": "PATCH /api/drivers/availability — Update Availability",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"available\": true,\n  \"latitude\": 31.9026,\n  \"longitude\": 35.2034\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/drivers/availability", "host": ["{{baseUrl}}"], "path": ["api","drivers","availability"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "📋 Bookings & Rides",
+      "item": [
+        {
+          "name": "GET /api/bookings/routes — All Route Prices",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/bookings/routes", "host": ["{{baseUrl}}"], "path": ["api","bookings","routes"] }
+          }
+        },
+        {
+          "name": "GET /api/bookings/routes/price — Route Price Lookup",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/routes/price?from=رام الله&to=القدس",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","bookings","routes","price"],
+              "query": [
+                { "key": "from", "value": "رام الله" },
+                { "key": "to",   "value": "القدس"    }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/bookings/rides/pending — Pending Rides (Driver)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/bookings/rides/pending", "host": ["{{baseUrl}}"], "path": ["api","bookings","rides","pending"] }
+          }
+        },
+        {
+          "name": "POST /api/bookings/rides — Create Ride Request (Passenger)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromLocation\": \"رام الله\",\n  \"toLocation\": \"القدس\",\n  \"pickupAddress\": \"دوار المنارة، أمام البنك\",\n  \"passengerCount\": 2,\n  \"scheduledAt\": \"2025-12-25T10:00:00\",\n  \"notes\": \"من فضلك كن في الموعد\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bookings/rides", "host": ["{{baseUrl}}"], "path": ["api","bookings","rides"] }
+          }
+        },
+        {
+          "name": "POST /api/bookings/rides/1/accept — Accept Ride (Driver)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/bookings/rides/1/accept", "host": ["{{baseUrl}}"], "path": ["api","bookings","rides","1","accept"] }
+          }
+        },
+        {
+          "name": "POST /api/bookings/rides/1/complete — Complete Ride (Driver)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/bookings/rides/1/complete", "host": ["{{baseUrl}}"], "path": ["api","bookings","rides","1","complete"] }
+          }
+        },
+        {
+          "name": "POST /api/bookings/rides/1/cancel — Cancel Ride",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept-Language", "value": "{{lang}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/bookings/rides/1/cancel", "host": ["{{baseUrl}}"], "path": ["api","bookings","rides","1","cancel"] }
+          }
+        },
+        {
+          "name": "GET /api/bookings/rides/my — My Ride Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/rides/my?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","bookings","rides","my"],
+              "query": [{ "key": "page", "value": "0" }, { "key": "size", "value": "10" }]
+            }
+          }
+        },
+        {
+          "name": "GET /api/bookings/my — My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/my?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","bookings","my"],
+              "query": [{ "key": "page", "value": "0" }, { "key": "size", "value": "10" }]
+            }
+          }
+        },
+        {
+          "name": "GET /api/bookings/1 — Booking by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/bookings/1", "host": ["{{baseUrl}}"], "path": ["api","bookings","1"] }
+          }
+        },
+        {
+          "name": "GET /api/bookings/ref/PT-2025-01000 — Booking by Reference",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/bookings/ref/PT-2025-01000", "host": ["{{baseUrl}}"], "path": ["api","bookings","ref","PT-2025-01000"] }
+          }
+        },
+        {
+          "name": "POST /api/bookings/1/rate — Rate Booking (Passenger)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"review\": \"سائق ممتاز ومحترم جداً\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bookings/1/rate", "host": ["{{baseUrl}}"], "path": ["api","bookings","1","rate"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "👑 Admin",
+      "item": [
+        {
+          "name": "GET /api/admin/dashboard — System Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/admin/dashboard", "host": ["{{baseUrl}}"], "path": ["api","admin","dashboard"] }
+          }
+        },
+        {
+          "name": "GET /api/admin/accounts — All Accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/admin/accounts", "host": ["{{baseUrl}}"], "path": ["api","admin","accounts"] }
+          }
+        },
+        {
+          "name": "PATCH /api/admin/drivers/1/verify — Verify Driver",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/drivers/1/verify?verified=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","admin","drivers","1","verify"],
+              "query": [{ "key": "verified", "value": "true" }]
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "🌐 i18n Test",
+      "item": [
+        {
+          "name": "Login — Arabic Error (wrong password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "ar" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          }
+        },
+        {
+          "name": "Login — English Error (wrong password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "en" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          }
+        }
+      ]
+    }
+
+  ]
+}

@@ -1,0 +1,56 @@
+version: '3.8'
+
+# ════════════════════════════════════════════════════════════════
+# فلسطين ترانسبورت — Palestine Transport MVP
+# Docker Compose: PostgreSQL + pgAdmin
+# ════════════════════════════════════════════════════════════════
+
+services:
+
+  # ── PostgreSQL Database ──────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: palestine-transport-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: palestine_transport
+      POSTGRES_USER: transport_user
+      POSTGRES_PASSWORD: transport_pass
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U transport_user -d palestine_transport"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── pgAdmin (optional) ───────────────────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: palestine-transport-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@palestine-transport.ps
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools   # Only starts with: docker compose --profile tools up
+
+volumes:
+  postgres_data:
+    driver: local
+
+# ════════════════════════════════════════════════════════════════
+# Commands:
+#   Start DB only:        docker compose up postgres -d
+#   Start DB + pgAdmin:   docker compose --profile tools up -d
+#   Stop all:             docker compose down
+#   Wipe data:            docker compose down -v
+# ════════════════════════════════════════════════════════════════
